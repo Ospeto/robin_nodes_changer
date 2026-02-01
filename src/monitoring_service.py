@@ -86,6 +86,9 @@ class MonitoringService:
                         reason.append("disabled")
                     if not node.xray_version:
                         reason.append("no xray")
+                    if not node.is_speed_healthy:
+                        speed_kbps = node.speed_per_user * 8 / 1000  # Convert bytes/s to kbps
+                        reason.append(f"low speed ({speed_kbps:.1f} kbps/user)")
                     unhealthy_info.append(f"{node.address} ({', '.join(reason)})")
                 self.logger.info(f"Unhealthy nodes: {'; '.join(unhealthy_info)}")
 
@@ -167,6 +170,9 @@ class MonitoringService:
                     reasons.append("disabled")
                 if not node.xray_version:
                     reasons.append("no xray")
+                if not node.is_speed_healthy:
+                    speed_kbps = node.speed_per_user * 8 / 1000
+                    reasons.append(f"low speed ({speed_kbps:.1f} kbps/user)")
                 reason = ", ".join(reasons) if reasons else "unknown"
 
             self.notifier.notify_node_state_change(

@@ -19,6 +19,9 @@ class NodeStatus:
         port: Optional[int] = None,
         users_online: int = 0,
         uuid: Optional[str] = None,
+        traffic_up_speed: int = 0,
+        traffic_down_speed: int = 0,
+        is_speed_healthy: bool = True,
     ):
         self.name = name
         self.address = address
@@ -30,6 +33,21 @@ class NodeStatus:
         self.port = port
         self.users_online = users_online
         self.uuid = uuid
+        self.traffic_up_speed = traffic_up_speed
+        self.traffic_down_speed = traffic_down_speed
+        self.is_speed_healthy = is_speed_healthy
+
+    @property
+    def total_speed(self) -> int:
+        """Total speed in bytes per second."""
+        return self.traffic_up_speed + self.traffic_down_speed
+
+    @property
+    def speed_per_user(self) -> float:
+        """Speed per user in bytes per second."""
+        if self.users_online <= 0:
+            return 0.0
+        return self.total_speed / self.users_online
 
     def __repr__(self):
         status = "healthy" if self.is_healthy else "unhealthy"
@@ -47,6 +65,10 @@ class NodeMonitor:
             node_statuses = []
 
             for node in nodes:
+                # Extract traffic speed data
+                traffic_up = getattr(node, 'traffic_up_speed', None) or getattr(node, 'trafficUpSpeed', None) or 0
+                traffic_down = getattr(node, 'traffic_down_speed', None) or getattr(node, 'trafficDownSpeed', None) or 0
+                
                 status = NodeStatus(
                     name=node.name,
                     address=node.address,
@@ -58,6 +80,9 @@ class NodeMonitor:
                     port=node.port,
                     users_online=node.users_online or 0,
                     uuid=str(node.uuid) if isinstance(node.uuid, UUID) else node.uuid,
+                    traffic_up_speed=traffic_up,
+                    traffic_down_speed=traffic_down,
+                    is_speed_healthy=self.client.is_node_speed_healthy(node),
                 )
                 node_statuses.append(status)
 
