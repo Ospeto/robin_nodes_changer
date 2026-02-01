@@ -1,0 +1,47 @@
+remnawave:
+  # Health check interval in seconds
+  check-interval: 30
+  # Minimum speed per user in kilobits per second (kbps). If lower, node is marked as unhealthy. 0 to disable.
+  speed-threshold-kbps: 50
+  # Minimum users online required to perform speed check
+  min-users-for-speed-check: 1
+
+# IP weight = number of DNS records. Traffic is distributed via round-robin.
+# Examples:
+#   - 2 IPs with weight 1 each   -> 50% / 50%
+#   - 2 IPs with weight 1 and 2  -> 33% / 67%
+#   - 3 IPs with weight 1 each   -> 33% / 33% / 33%
+#   - 3 IPs with weight 1, 1, 2  -> 25% / 25% / 50%
+
+# Domains and DNS zones to manage
+domains:
+  - domain: example1.com
+    zones:
+      - name: s1          # Creates s1.example1.com
+        ttl: 60           # Record TTL in seconds
+        proxied: false    # Cloudflare proxy (orange cloud)
+        ips:              # Node IPs to monitor
+          - 1.2.3.4     # Simple format (weight=1)
+          - ip: 5.6.7.8   # Extended format with weight
+            weight: 2     # Creates 2 DNS records for this IP
+
+  - domain: example2.com
+    zones:
+      - name: s2
+        ttl: 60
+        proxied: false
+        ips:
+          - 13.14.15.16
+          - 17.18.19.20
+
+logging:
+  level: INFO # DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+telegram:
+  enabled: false
+  locale: en  # en, ru
+  notify:
+    node_changes: true  # Node online/offline
+    dns_changes: true   # DNS record changes
+    errors: true        # Error alerts
+    critical: true      # All nodes down alert
